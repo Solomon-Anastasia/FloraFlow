@@ -88,8 +88,3 @@ Proiectul constă în realizarea unui sistem automat de irigație bazat pe o pla
 | Aloe   | 30–40%           | moderat         |
 | Flori  | 40–60%           | frecvent        |
 
-## Posibile îmbunătățiri
-- Conectare WiFi  
-- Aplicație mobilă pentru monitorizare  
-- Istoric al datelor  
-- Alertă pentru rezervor gol  
