@@ -19,7 +19,7 @@ Proiectul constă în realizarea unui sistem automat de irigație bazat pe o pla
 - Mini pompă de apă  
 - Mini bazin (rezervor) de apă  
 - Modul releu sau tranzistor pentru controlul pompei  
-- Sistem de identificare a plantei (RFID / cameră / selecție manuală)  
+- Sistem de identificare a plantei (cameră / selecție manuală)  
 - Tuburi pentru transportul apei  
 - Sursă de alimentare  
 
