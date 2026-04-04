@@ -88,3 +88,31 @@ Proiectul constă în realizarea unui sistem automat de irigație bazat pe o pla
 | Aloe   | 30–40%           | moderat         |
 | Flori  | 40–60%           | frecvent        |
 
+## Hardware Design
+
+### Lista de componente:
+• Raspberry Pi Pico 2W  
+• senzor de umiditate a solului  
+• display LCD/OLED  
+• modul releu / tranzistor  
+• pompă de apă mini  
+• rezervor de apă  
+• tuburi pentru transportul apei  
+• butoane (switch)  
+• rezistențe de diferite valori  
+• condensatoare (ex: 10µF)  
+• sursă de alimentare  
+
+---
+
+Modulul de afișare este realizat cu ajutorul unui display LCD/OLED, utilizat pentru prezentarea informațiilor către utilizator, precum umiditatea solului, starea sistemului și tipul plantei. Acesta funcționează la 3.3V și este conectat direct sau prin rezistențe pentru adaptarea semnalelor.
+
+Modulul de control este reprezentat de microcontrollerul Raspberry Pi Pico 2W, care preia datele de la senzor, le procesează și decide dacă trebuie activată pompa. De asemenea, acesta controlează afișajul și poate prelua comenzi de la utilizator.
+
+Modulul de comandă a pompei utilizează un releu sau un tranzistor, permițând controlul unui consumator de putere mai mare și protejând microcontrollerul. Pompa este responsabilă pentru transportul apei din rezervor către plantă, fiind activată doar atunci când este necesar.
+
+Modulul de măsurare este realizat cu ajutorul senzorului de umiditate, care transmite valori analogice sau digitale către microcontroller. Aceste valori sunt comparate cu praguri prestabilite pentru a determina necesitatea udării.
+
+Modulul de irigare include pompa, rezervorul și tuburile, asigurând distribuția apei către plantă. Sistemul poate include și un mecanism de identificare a plantei (manual sau automat), care permite ajustarea parametrilor de udare.
+
+Modulul de alimentare furnizează energia necesară întregului sistem, fiind necesară o separare între partea de control (3.3V) și cea de putere (pompa). Condensatoarele sunt utilizate pentru stabilizarea tensiunii și reducerea zgomotului electric.
