@@ -133,7 +133,23 @@ date și comenzi.
 
 ![Arhitectura sistemului de irigare](docs/Arhitectura_sistemului_de_irigare.jpg)
 
-### Module Funcționale
+### Legendă
+
+| Element                       | Rol / Scop                   | De ce este necesar?                                                                                                                    |
+|:------------------------------|:-----------------------------|:---------------------------------------------------------------------------------------------------------------------------------------|
+| **Raspberry Pi Pico 2W**      | **Controler central**        | Reprezintă creierul sistemului. Procesează semnalele de la senzor și buton, execută logica de udare și comandă afișajul și pompa.      |
+| **Sursă de alimentare**       | **Sursă energie**            | Furnizează tensiunea necesară funcționării microcontrollerului și a actuatorilor (pompă/releu).                                        |
+| **Senzor umiditate sol**      | **Input analogic (ADC)**     | Monitorizează constant cât de uscat este solul. Fără el, sistemul nu ar ști când trebuie să pornească irigarea.                        |
+| **LCD 1602 (I2C)**            | **Interfață vizuală**        | Oferă feedback în timp real utilizatorului (procent umiditate, tip plantă selectat), facilitând monitorizarea fără PC.                 |
+| **Selector plante (Buton)**   | **Input digital (GPIO)**     | Permite utilizatorului să schimbe profilul de udare (ex: de la Cactus la Flori). Este necesar pentru versatilitatea sistemului.        |
+| **Modul Releu (JQC-3FF)**     | **Comutator electromecanic** | Acționează ca un întrerupător controlat digital. Este vital pentru a izola circuitul sensibil al Pico-ului de consumul mare al pompei. |
+| **Pompă de apă**              | **Actuator principal**       | Execută acțiunea fizică de transport al apei din rezervor către plantă.                                                                |
+| **Rezervor de apă**           | **Stocare apă**              | Reprezintă sursa de apă a sistemului, asigurând autonomia dispozitivului.                                                              |
+| **Planta (Aloe/Cactus etc.)** | **Destinația finală**        | Elementul beneficiar al sistemului, a cărui stare dictează parametrii de configurare ai software-ului.                                 |
+
+<br>
+
+### Module funcționale
 
 1. **Modulul de afișare** este realizat cu ajutorul unui display LCD, utilizat pentru prezentarea informațiilor către utilizator, precum umiditatea solului, starea sistemului și tipul plantei. Acesta funcționează la 3.3V și este conectat direct pentru adaptarea semnalelor.
 
