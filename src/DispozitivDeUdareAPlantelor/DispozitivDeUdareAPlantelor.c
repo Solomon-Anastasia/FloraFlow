@@ -15,6 +15,9 @@
 #define LCD_BACKLIGHT 0x08
 #define ENABLE 0x04
 
+#define ADC_DRY 3000
+#define ADC_WET 1200
+
 typedef struct
 {
 	const char *name;
@@ -51,14 +54,14 @@ void lcd_send_byte(uint8_t val, int mode)
 	lcd_toggle_enable(low);
 }
 
-void lcd_cmd(uint8_t cmd) 
+void lcd_cmd(uint8_t cmd)
 {
-	lcd_send_byte(cmd, 0); 
+	lcd_send_byte(cmd, 0);
 }
 
-void lcd_char(char c) 
-{ 
-	lcd_send_byte(c, 1); 
+void lcd_char(char c)
+{
+	lcd_send_byte(c, 1);
 }
 
 void lcd_init()
@@ -90,6 +93,26 @@ void lcd_print_row(int row, const char *text)
 
 void pump_off() { gpio_put(RELAY_PIN, 1); }
 
+uint16_t read_moisture_average()
+{
+	uint32_t sum = 0;
+	for (int i = 0; i < 10; i++)
+	{
+		sum += adc_read();
+		sleep_ms(5);
+	}
+	return (uint16_t)(sum / 10);
+}
+
+int moisture_percent(uint16_t adc_val)
+{
+	if (adc_val >= ADC_DRY)
+		return 0;
+	if (adc_val <= ADC_WET)
+		return 100;
+	return (int)((ADC_DRY - adc_val) * 100 / (ADC_DRY - ADC_WET));
+}
+
 int main()
 {
 	stdio_init_all();
@@ -102,6 +125,10 @@ int main()
 	sleep_ms(200);
 	lcd_init();
 
+	adc_init();
+	adc_gpio_init(ADC_GPIO);
+	adc_select_input(0);
+
 	gpio_init(RELAY_PIN);
 	gpio_set_dir(RELAY_PIN, GPIO_OUT);
 	pump_off();
@@ -112,6 +139,15 @@ int main()
 
 	while (1)
 	{
+		uint16_t adc_raw = read_moisture_average();
+		int umiditate = moisture_percent(adc_raw);
+
+		char row0[17];
+		snprintf(row0, sizeof(row0), "Umiditate: %d%%", umiditate);
+		lcd_print_row(0, row0);
+		lcd_print_row(1, "Senzor activ");
+		sleep_ms(500);
+
 		lcd_print_row(0, "Sistem online");
 		lcd_print_row(1, "Standby");
 		sleep_ms(1000);
