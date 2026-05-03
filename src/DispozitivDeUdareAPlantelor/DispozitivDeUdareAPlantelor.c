@@ -18,6 +18,8 @@
 #define ADC_DRY 3000
 #define ADC_WET 1200
 
+#define PUMP_MAX_ON_MS 5000
+
 typedef struct
 {
 	const char *name;
@@ -33,6 +35,10 @@ static const PlantProfile profiles[] = {
 
 #define NUM_PROFILES 3
 static int current_profile = 0;
+static bool pump_running = false;
+static uint32_t pump_start_ms = 0;
+static uint32_t last_watering_ms = 0;
+static int watering_count = 0;
 
 void lcd_toggle_enable(uint8_t val)
 {
@@ -91,6 +97,7 @@ void lcd_print_row(int row, const char *text)
 		lcd_char(*s++);
 }
 
+void pump_on() { gpio_put(RELAY_PIN, 0); }
 void pump_off() { gpio_put(RELAY_PIN, 1); }
 
 uint16_t read_moisture_average()
@@ -139,17 +146,60 @@ int main()
 
 	while (1)
 	{
+		uint32_t now_ms = to_ms_since_boot(get_absolute_time());
+		const PlantProfile *p = &profiles[current_profile];
+
+		// Auto-stop
+		if (pump_running && (now_ms - pump_start_ms >= PUMP_MAX_ON_MS))
+		{
+			pump_off();
+			pump_running = false;
+			last_watering_ms = now_ms;
+			watering_count++;
+		}
+
 		uint16_t adc_raw = read_moisture_average();
 		int umiditate = moisture_percent(adc_raw);
 
-		char row0[17];
-		snprintf(row0, sizeof(row0), "Umiditate: %d%%", umiditate);
-		lcd_print_row(0, row0);
-		lcd_print_row(1, "Senzor activ");
-		sleep_ms(500);
+		// Logica de udare
+		bool cooldown_ok = (last_watering_ms == 0) || (now_ms - last_watering_ms >= p->cooldown_ms);
 
-		lcd_print_row(0, "Sistem online");
-		lcd_print_row(1, "Standby");
-		sleep_ms(1000);
+		if (!pump_running && umiditate < p->threshold && cooldown_ok)
+		{
+			pump_on();
+			pump_running = true;
+			pump_start_ms = now_ms;
+		}
+
+		if (pump_running && umiditate >= p->threshold)
+		{
+			pump_off();
+			pump_running = false;
+			last_watering_ms = now_ms;
+			watering_count++;
+		}
+
+		// Randare text dinamic
+		char row0[17];
+		snprintf(row0, sizeof(row0), "%s Umid:%d%%", p->name, umiditate);
+		lcd_print_row(0, row0);
+
+		char row1[17];
+		if (pump_running)
+		{
+			snprintf(row1, sizeof(row1), "Udare...  #%d", watering_count + 1);
+		}
+		else if (!cooldown_ok)
+		{
+			uint32_t remaining_s = (p->cooldown_ms - (now_ms - last_watering_ms)) / 1000;
+			snprintf(row1, sizeof(row1), "Pauza %lus", remaining_s);
+		}
+		else
+		{
+			snprintf(row1, sizeof(row1), "Standby   #%d", watering_count);
+		}
+		lcd_print_row(1, row1);
+
+		sleep_ms(500);
 	}
 }
