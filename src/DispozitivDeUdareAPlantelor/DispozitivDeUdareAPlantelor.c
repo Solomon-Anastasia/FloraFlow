@@ -9,6 +9,7 @@
 #define SCL_PIN 5
 #define LCD_ADDR 0x27
 
+#define BTN_PIN 14
 #define RELAY_PIN 15
 #define ADC_GPIO 26
 
@@ -120,6 +121,20 @@ int moisture_percent(uint16_t adc_val)
 	return (int)((ADC_DRY - adc_val) * 100 / (ADC_DRY - ADC_WET));
 }
 
+// Pentru simulare buton - temporar
+bool button_pressed()
+{
+	int c = getchar_timeout_us(0);
+
+	if (c == 'b' || c == 'B')
+	{
+		printf("\nButon apasat din tastatura!\n");
+		return true;
+	}
+
+	return false;
+}
+
 int main()
 {
 	stdio_init_all();
@@ -147,6 +162,26 @@ int main()
 	while (1)
 	{
 		uint32_t now_ms = to_ms_since_boot(get_absolute_time());
+
+		// Testare temp
+		if (button_pressed())
+		{
+			current_profile = (current_profile + 1) % NUM_PROFILES;
+			last_watering_ms = 0;
+
+			if (pump_running)
+			{
+				pump_off();
+				pump_running = false;
+			}
+
+			char msg[17];
+			snprintf(msg, sizeof(msg), "Profil: %s", profiles[current_profile].name);
+			lcd_print_row(0, msg);
+			lcd_print_row(1, "");
+			sleep_ms(800);
+		}
+
 		const PlantProfile *p = &profiles[current_profile];
 
 		// Auto-stop
