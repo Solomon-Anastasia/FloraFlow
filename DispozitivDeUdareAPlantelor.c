@@ -245,13 +245,10 @@ int main()
 			watering_count++;
 		}
 
-		// ── LCD update ───────────────────────────────────────────────────────
-		// Row 0: plant type + humidity
 		char row0[17];
 		snprintf(row0, sizeof(row0), "%s Umid:%d%%", p->name, umiditate);
 		lcd_print_row(0, row0);
 
-		// Row 1: status + watering count
 		char row1[17];
 		if (pump_running)
 		{
