@@ -35,7 +35,6 @@
 // #define COOLDOWN_FLORI_MS (1 * 60 * 1000)	//  5 min
 #define COOLDOWN_FLORI_MS (2 * 1000)
 
-// ─── Plant profiles ───────────────────────────────────────────────────────────
 typedef struct
 {
 	const char *name;	  
