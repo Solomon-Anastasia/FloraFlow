@@ -30,9 +30,9 @@ typedef struct
 } PlantProfile;
 
 static const PlantProfile profiles[] = {
-	{"Cactus", 25, (30 * 60 * 1000)},
-	{"Aloe", 35, (15 * 60 * 1000)},
-	{"Flori", 50, (5 * 1000)},
+	{"Cactus", 25, (30 * 1000)},
+	{"Aloe", 35, (30 * 1000)},
+	{"Flori", 50, (30 * 1000)},
 };
 
 #define NUM_PROFILES 3
