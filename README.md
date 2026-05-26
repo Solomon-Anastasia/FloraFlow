@@ -103,22 +103,42 @@ adaptează frecvența udării în funcție de tipul plantei setectate.
 
 ## 4. Definire arhitectură sistem
 
-### Componente Principale
+### Componente principale
 
 * **Controler:** Raspberry Pi Pico 2W
 * **Senzori:** Senzor umiditate sol (FC-28), Senzor nivel apă 
 * **Actuatori:** Mini pompă de apă submersibilă (3–5V DC), Modul driver 5A cu MOFSET IRF520
 * **Interfață:** Display LCD1602 (cu modul I2C PCF8574), Buton selecție tip plantă
 * **Accesorii:** Tub silicon, rezervor apă
-  
+
+### Schematic
 ![Schematic](docs/schematic1.png)
+
+### Funcționare sistem: schema bloc
 
 ![Schema bloc](docs/bloc.png)
 
+### Sistemul operează continuu urmând un ciclu de automatizare în 7 pași:
+
+1. **Senzorul de umiditate** măsoară nivelul solului.
+2. **Pico** procesează datele și decide acțiunea.
+3. Dacă solul este uscat, **Pico** trimite PWM la driverul MOSFET.
+4. **Driverul** activează pompa de apă.
+5. **Apa** este transportată către plantă.
+6. **LCD** afișează informații în timp real.
+7. **Utilizatorul** poate schimba planta din buton.
+<br>
+
+### Alimentare
+
+* **Sursa de 3.3V** alimentează Pico, LCD, driver, **sursa de 5V** pentru pompa de apă
+* **GND comun** pentru toate modulele.
+
+### Modul de funcționare a modulului driver 5A cu MOFSET IRF520
 ![Modul de funcționare Modul driver 5A cu MOFSET IRF520](docs/mosfet.png)
 <br>
 
-### Alocarea Pinilor GPIO
+### Alocarea pinilor GPIO
 
 | Pin Fizic  | Port (GP) | Conectat la     | Direcție | Funcție                       |
 |:-----------|:----------|:----------------|:---------|:------------------------------|
