@@ -111,11 +111,11 @@ adaptează frecvența udării în funcție de tipul plantei setectate.
 * **Interfață:** Display LCD1602 (cu modul I2C PCF8574), Buton selecție tip plantă
 * **Accesorii:** Tub silicon, rezervor apă
   
-![Schematic](docs/schematic1.jpg)
+![Schematic](docs/schematic1.png)
 
-![Schema bloc](docs/bloc.jpg)
+![Schema bloc](docs/bloc.png)
 
-![Modul de funcționare Modul driver 5A cu MOFSET IRF520](docs/mosfet.jpg)
+![Modul de funcționare Modul driver 5A cu MOFSET IRF520](docs/mosfet.png)
 <br>
 
 ### Alocarea Pinilor GPIO
