@@ -3,6 +3,7 @@
 #include "hardware/adc.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
 
 #define I2C_PORT i2c0
 #define SDA_PIN 4
@@ -40,6 +41,8 @@ static bool pump_running = false;
 static uint32_t pump_start_ms = 0;
 static uint32_t last_watering_ms = 0;
 static int watering_count = 0;
+static int moisture_at_pump_start = 0;
+static bool water_error = false;
 
 void lcd_toggle_enable(uint8_t val)
 {
@@ -98,8 +101,8 @@ void lcd_print_row(int row, const char *text)
 		lcd_char(*s++);
 }
 
-void pump_on() { gpio_put(RELAY_PIN, 0); }
-void pump_off() { gpio_put(RELAY_PIN, 1); }
+void pump_on() { gpio_put(RELAY_PIN, 1); }
+void pump_off() { gpio_put(RELAY_PIN, 0); }
 
 uint16_t read_moisture_average()
 {
@@ -122,7 +125,7 @@ int moisture_percent(uint16_t adc_val)
 }
 
 // Pentru simulare buton - temporar
-bool button_pressed()
+/*bool button_pressed()
 {
 	int c = getchar_timeout_us(0);
 
@@ -132,6 +135,23 @@ bool button_pressed()
 		return true;
 	}
 
+	return false;
+}*/
+
+bool button_pressed()
+{
+	static bool last_state = true;
+
+	bool current_state = gpio_get(BTN_PIN);
+
+	if (last_state == true && current_state == false)
+	{
+		sleep_ms(50); // debounce
+		last_state = current_state;
+		return true;
+	}
+
+	last_state = current_state;
 	return false;
 }
 
@@ -153,7 +173,12 @@ int main()
 
 	gpio_init(RELAY_PIN);
 	gpio_set_dir(RELAY_PIN, GPIO_OUT);
+
 	pump_off();
+
+	gpio_init(BTN_PIN);
+	gpio_set_dir(BTN_PIN, GPIO_IN);
+	gpio_pull_up(BTN_PIN);
 
 	lcd_print_row(0, "Sistem irigare");
 	lcd_print_row(1, "Se initializeaza");
@@ -196,14 +221,35 @@ int main()
 		uint16_t adc_raw = read_moisture_average();
 		int umiditate = moisture_percent(adc_raw);
 
+		// Verificare rezervor gol
+		if (pump_running && (now_ms - pump_start_ms >= 3000))
+		{
+			if (umiditate <= moisture_at_pump_start + 2)
+			{
+				pump_off();
+
+				pump_running = false;
+				water_error = true;
+
+				lcd_print_row(0, "EROARE APA!");
+				lcd_print_row(1, "Rezervor gol");
+
+				sleep_ms(2000);
+			}
+		}
+
 		// Logica de udare
 		bool cooldown_ok = (last_watering_ms == 0) || (now_ms - last_watering_ms >= p->cooldown_ms);
 
 		if (!pump_running && umiditate < p->threshold && cooldown_ok)
 		{
 			pump_on();
+
 			pump_running = true;
 			pump_start_ms = now_ms;
+
+			moisture_at_pump_start = umiditate;
+			water_error = false;
 		}
 
 		if (pump_running && umiditate >= p->threshold)
@@ -220,19 +266,27 @@ int main()
 		lcd_print_row(0, row0);
 
 		char row1[17];
-		if (pump_running)
+
+		if (water_error)
 		{
-			snprintf(row1, sizeof(row1), "Udare...  #%d", watering_count + 1);
+			snprintf(row1, sizeof(row1), "Fara apa!");
+		}
+		else if (pump_running)
+		{
+			snprintf(row1, sizeof(row1), "Udare... #%d", watering_count + 1);
 		}
 		else if (!cooldown_ok)
 		{
-			uint32_t remaining_s = (p->cooldown_ms - (now_ms - last_watering_ms)) / 1000;
+			uint32_t remaining_s =
+				(p->cooldown_ms - (now_ms - last_watering_ms)) / 1000;
+
 			snprintf(row1, sizeof(row1), "Pauza %lus", remaining_s);
 		}
 		else
 		{
-			snprintf(row1, sizeof(row1), "Standby   #%d", watering_count);
+			snprintf(row1, sizeof(row1), "Standby #%d", watering_count);
 		}
+
 		lcd_print_row(1, row1);
 
 		sleep_ms(500);
