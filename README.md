@@ -106,11 +106,16 @@ adaptează frecvența udării în funcție de tipul plantei setectate.
 ### Componente Principale
 
 * **Controler:** Raspberry Pi Pico 2W
-* **Senzori:** Senzor umiditate sol (FC-28), Senzor nivel apă (opțional)
-* **Actuatori:** Mini pompă de apă submersibilă (3–5V DC), Modul releu JQC-3FF-S-Z
+* **Senzori:** Senzor umiditate sol (FC-28), Senzor nivel apă 
+* **Actuatori:** Mini pompă de apă submersibilă (3–5V DC), Modul driver 5A cu MOFSET IRF520
 * **Interfață:** Display LCD1602 (cu modul I2C PCF8574), Buton selecție tip plantă
-* **Accesorii:** Diodă flyback 1N4007, Condensator 100 µF (stabilizare), tuburi silicon, rezervor apă
+* **Accesorii:** Tub silicon, rezervor apă
+  
+![Schematic](docs/schematic1.jpg)
 
+![Schema bloc](docs/bloc.jpg)
+
+![Modul de funcționare Modul driver 5A cu MOFSET IRF520](docs/mosfet.jpg)
 <br>
 
 ### Alocarea Pinilor GPIO
@@ -142,7 +147,7 @@ date și comenzi.
 | **Senzor umiditate sol**      | **Input analogic (ADC)**     | Monitorizează constant cât de uscat este solul. Fără el, sistemul nu ar ști când trebuie să pornească irigarea.                        |
 | **LCD 1602 (I2C)**            | **Interfață vizuală**        | Oferă feedback în timp real utilizatorului (procent umiditate, tip plantă selectat), facilitând monitorizarea fără PC.                 |
 | **Selector plante (Buton)**   | **Input digital (GPIO)**     | Permite utilizatorului să schimbe profilul de udare (ex: de la Cactus la Flori). Este necesar pentru versatilitatea sistemului.        |
-| **Modul Releu (JQC-3FF)**     | **Comutator electromecanic** | Acționează ca un întrerupător controlat digital. Este vital pentru a izola circuitul sensibil al Pico-ului de consumul mare al pompei. |
+| **Modul driver 5A cu MOFSET IRF520**     | **Comutator electromecanic** | Acționează ca un întrerupător controlat digital. Este vital pentru a izola circuitul sensibil al Pico-ului de consumul mare al pompei. |
 | **Pompă de apă**              | **Actuator principal**       | Execută acțiunea fizică de transport al apei din rezervor către plantă.                                                                |
 | **Rezervor de apă**           | **Stocare apă**              | Reprezintă sursa de apă a sistemului, asigurând autonomia dispozitivului.                                                              |
 | **Planta (Aloe/Cactus etc.)** | **Destinația finală**        | Elementul beneficiar al sistemului, a cărui stare dictează parametrii de configurare ai software-ului.                                 |
