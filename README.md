@@ -106,11 +106,16 @@ adaptează frecvența udării în funcție de tipul plantei setectate.
 ### Componente Principale
 
 * **Controler:** Raspberry Pi Pico 2W
-* **Senzori:** Senzor umiditate sol (FC-28), Senzor nivel apă (opțional)
-* **Actuatori:** Mini pompă de apă submersibilă (3–5V DC), Modul releu JQC-3FF-S-Z
+* **Senzori:** Senzor umiditate sol (FC-28), Senzor nivel apă 
+* **Actuatori:** Mini pompă de apă submersibilă (3–5V DC), Modul driver 5A cu MOFSET IRF520
 * **Interfață:** Display LCD1602 (cu modul I2C PCF8574), Buton selecție tip plantă
-* **Accesorii:** Diodă flyback 1N4007, Condensator 100 µF (stabilizare), tuburi silicon, rezervor apă
+* **Accesorii:** Tub silicon, rezervor apă
+  
+![Schematic](docs/schematic1.jpg)
 
+![Schema bloc](docs/bloc.jpg)
+
+![Modul de funcționare Modul driver 5A cu MOFSET IRF520](docs/mosfet.jpg)
 <br>
 
 ### Alocarea Pinilor GPIO
