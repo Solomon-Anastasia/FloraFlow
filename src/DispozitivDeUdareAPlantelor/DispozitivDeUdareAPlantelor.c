@@ -188,7 +188,7 @@ int main()
 	stdio_init_all();
 
 	// Configurare I2C la 100 kHz pentru comunicatia cu LCD-u
-	i2c_init(I2C_PORT, 100000);
+	i2c_init(I2C_PORT, 50000);
 	gpio_set_function(SDA_PIN, GPIO_FUNC_I2C);
 	gpio_set_function(SCL_PIN, GPIO_FUNC_I2C);
 	gpio_pull_up(SDA_PIN);
@@ -331,6 +331,6 @@ int main()
 
 		lcd_print_row(1, row1);
 
-		sleep_ms(500);
+		sleep_ms(1000);
 	}
 }
