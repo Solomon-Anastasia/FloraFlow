@@ -25,7 +25,9 @@
 
 // Durata max de functionare a pompei intr-o singura sesiune (5 secunde)
 // Protectie impotriva functionarii neintrerupte in caz de defect
-#define PUMP_MAX_ON_MS 5000
+#define PUMP_MAX_ON_MS 15000
+#define NO_WATER_CHECK_DELAY_MS 8000
+#define NO_WATER_ADC_DELTA 80
 
 // Profilurile disponibile de plante
 typedef struct
@@ -38,20 +40,22 @@ typedef struct
 #define NUM_PROFILES 3
 
 // Perioada de cooldown - 30s
-static const PlantProfile profiles[] = 
-{
-	{"Cactus", 25, (30 * 1000)},
-	{"Aloe", 35, (30 * 1000)},
-	{"Flori", 50, (30 * 1000)},
+static const PlantProfile profiles[] =
+	{
+		{"Cactus", 25, (10 * 1000)},
+		{"Aloe", 35, (10 * 1000)},
+		{"Flori", 50, (10 * 1000)},
 };
 
 // Variabile globale de stare
 static int current_profile = 0;
 static int watering_count = 0;
-static int moisture_at_pump_start = 0;
+// static int moisture_at_pump_start = 0;
+static int no_water_checks = 0;
 
 static uint32_t pump_start_ms = 0;
 static uint32_t last_watering_ms = 0;
+static uint16_t adc_at_pump_start = 0;
 
 static bool pump_running = false;
 static bool water_error = false;
@@ -120,7 +124,7 @@ void lcd_print_row(int row, const char *text)
 	char buf[17];
 
 	// Aliniere la stanga, completare cu spatii
-	snprintf(buf, sizeof(buf), "%-16s", text); 
+	snprintf(buf, sizeof(buf), "%-16s", text);
 	lcd_set_cursor(row, 0);
 
 	char *s = buf;
@@ -180,7 +184,7 @@ bool button_pressed()
 
 int main()
 {
-	// Initializare USB/UART pentru debug 
+	// Initializare USB/UART pentru debug
 	stdio_init_all();
 
 	// Configurare I2C la 100 kHz pentru comunicatia cu LCD-u
@@ -224,6 +228,8 @@ int main()
 			// Round-robin pentru profil
 			current_profile = (current_profile + 1) % NUM_PROFILES;
 			last_watering_ms = 0;
+			water_error = false;
+			no_water_checks = 0;
 
 			if (pump_running)
 			{
@@ -255,20 +261,20 @@ int main()
 		int umiditate = moisture_percent(adc_raw);
 
 		// Verificare rezervor gol
-		if (pump_running && (now_ms - pump_start_ms >= 3000))
+		if (pump_running &&
+			(now_ms - pump_start_ms >= 10000) &&
+			umiditate < p->threshold)
 		{
-			if (umiditate <= moisture_at_pump_start + 2)
-			{
-				pump_off();
+			pump_off();
 
-				pump_running = false;
-				water_error = true;
+			pump_running = false;
+			water_error = true;
+			last_watering_ms = now_ms;
 
-				lcd_print_row(0, "EROARE APA!");
-				lcd_print_row(1, "Rezervor gol");
+			lcd_print_row(0, "EROARE APA!");
+			lcd_print_row(1, "Rezervor gol");
 
-				sleep_ms(2000);
-			}
+			sleep_ms(2000);
 		}
 
 		// Conditii pentru a porni udarea
@@ -276,12 +282,13 @@ int main()
 
 		if (!pump_running && umiditate < p->threshold && cooldown_ok)
 		{
+			no_water_checks = 0;
 			pump_on();
 
 			pump_running = true;
 			pump_start_ms = now_ms;
 
-			moisture_at_pump_start = umiditate;
+			adc_at_pump_start = adc_raw;
 			water_error = false;
 		}
 
