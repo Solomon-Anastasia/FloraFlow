@@ -187,3 +187,11 @@ date și comenzi.
 5. **Modulul de irigare** include pompa, rezervorul și tuburile, asigurând distribuția apei către plantă. Sistemul include și un mecanism de identificare a plantei (manual), care permite ajustarea parametrilor de udare.
 
 6. **Modulul de alimentare** furnizează energia necesară întregului sistem, fiind necesară o separare între partea de control (3.3V) și cea de putere (pompa). Condensatoarele sunt utilizate pentru stabilizarea tensiunii și reducerea zgomotului electric.
+
+
+## 5. Documente foto și video
+
+![](docs/poza1.jpeg)
+![](docs/poza2.jpeg)
+![](docs/poza3.jpeg)
+![](docs/poza4.jpeg)
