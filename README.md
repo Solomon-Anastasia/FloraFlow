@@ -194,5 +194,4 @@ date și comenzi.
 ![](docs/poza1.jpeg)
 ![](docs/poza2.jpeg)
 ![](docs/poza3.jpeg)
-![](docs/poza4.jpeg)
 [Vezi demo video](docs/demo1.mp4)
